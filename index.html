@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Personal App – Download</title>
+<meta name="description" content="Download the latest version of My Personal App for Android.">
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#14262c;--mute:#5b6f76;--line:#dbe4e7;--accent:#1f6f78;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a1e;--card:#172429;--ink:#e8f0f2;--mute:#9bb0b7;--line:#27393f;--accent:#4fb3bf;--on:#08181c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.ver{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ver b{font-size:22px}
+.mute{color:var(--mute);font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:16px;border-radius:12px;background:var(--accent);color:var(--on);font-weight:700;font-size:17px;text-decoration:none}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600}
+ul{margin:0;padding-left:20px}li{margin:6px 0}
+ol{margin:0;padding-left:22px}ol li{margin:8px 0}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.old{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.old:first-of-type{margin-top:8px}
+a{color:var(--accent)}
+.err{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>My Personal App</h1>
+<p class="sub">Study, schedule, budget and reading, all in one Android app.</p>
+
+<div class="card" id="latest" aria-live="polite"><div class="mute">Loading the latest version…</div></div>
+
+<div class="card">
+<h2>Install</h2>
+<ol>
+<li>Tap <b>Download</b> and open the file when it finishes.</li>
+<li>If Android asks, allow your browser to install apps, then tap <b>Install</b>.</li>
+</ol>
+<h2 style="margin-top:16px">Already installed?</h2>
+<p style="margin:0">Open the app, tap the menu, then <b>App updates</b>. You don't need this page.</p>
+</div>
+
+<div class="card" id="olderw" hidden>
+<details><summary>Older versions</summary><div id="older"></div></details>
+</div>
+<noscript><p>Turn on JavaScript, or see <a href="../../releases">all releases on GitHub</a>.</p></noscript>
+</main>
+<script>
+(function(){
+/* Works on GitHub Pages (owner.github.io/repo). For a local preview it falls back to the line below. */
+var host=location.hostname,owner=/\.github\.io$/.test(host)?host.split('.')[0]:'Winterr2',
+    repo=/\.github\.io$/.test(host)&&location.pathname.split('/')[1]||'My-Personal-App-Downloads';
+var api='https://api.github.com/repos/'+owner+'/'+repo+'/releases?per_page=8',
+    all='https://github.com/'+owner+'/'+repo+'/releases';
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var ver=function(r){return String(r.tag_name||'').replace(/^v/,'').replace(/-\d+$/,'')};
+var day=function(d){try{return new Date(d).toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'})}catch(e){return''}};
+var apk=function(r){var a=(r.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];return a};
+var mb=function(n){return (n/1048576).toFixed(0)+' MB'};
+function fail(){var c=$('latest');c.textContent='';c.append(el('div','err','Couldn’t load the latest version. '));var a=el('a',null,'Open the releases page');a.href=all;c.append(a)}
+fetch(api,{headers:{Accept:'application/vnd.github+json'}}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(L){
+ L=L.filter(function(r){return !r.draft&&!r.prerelease&&apk(r)});if(!L.length)return fail();
+ var r=L[0],f=apk(r),c=$('latest');c.textContent='';
+ var h=el('div','ver');h.append(el('b',null,'Version '+ver(r)),el('span','mute',day(r.published_at)));c.append(h);
+ var notes=String(r.body||'').split(/\r?\n/).map(function(l){return l.replace(/^[-*•]\s*/,'').trim()}).filter(Boolean).slice(0,8);
+ if(notes.length){c.append(el('h2',null,'What’s new'));c.lastChild.style.margin='16px 0 8px';var u=el('ul');notes.forEach(function(n){u.append(el('li',null,n))});c.append(u)}
+ var b=el('a','btn','Download for Android');b.href=f.browser_download_url;b.setAttribute('download','');c.append(b);
+ c.append(el('div','mute',f.name+' · '+mb(f.size)));c.lastChild.style.cssText='text-align:center;margin-top:8px';
+ var O=L.slice(1,6);if(O.length){$('olderw').hidden=false;O.forEach(function(o){var d=el('div','old');var a=el('a',null,'Version '+ver(o));a.href=apk(o).browser_download_url;d.append(a,el('span','mute',day(o.published_at)));$('older').append(d)})}
+}).catch(fail);
+})();
+</script>
+</body>
+</html>
